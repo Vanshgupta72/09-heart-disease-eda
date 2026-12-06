@@ -10,7 +10,7 @@ diagnostic system, clinical decision tool, or validated risk predictor.**
 ## Requirements
 
 - Python 3.10+
-- NumPy, pandas, Matplotlib
+- NumPy, pandas, Matplotlib, Seaborn
 
 Create and activate a virtual environment:
 
