@@ -71,6 +71,11 @@ def generate_summary(frame: pd.DataFrame, audit: dict, output_dir: str | Path):
 
 
 def create_plots(frame: pd.DataFrame, output_dir: str | Path, max_categories: int = 20):
+    if isinstance(max_categories, bool) or not isinstance(max_categories, int) or max_categories < 1:
+        raise ValueError("max_categories must be a positive integer.")
+    if frame.empty:
+        raise ValueError("Cannot create plots from an empty dataset.")
+
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     numeric, categorical = infer_column_types(frame)
