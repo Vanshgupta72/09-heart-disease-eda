@@ -69,3 +69,16 @@ def test_summary_writes_strict_json_for_single_row_statistics(tmp_path):
     loaded = json.loads(raw_json, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
     assert loaded["numeric_describe"]["age"]["std"] is None
     assert summary["numeric_describe"]["chol"]["std"] is None
+
+
+
+@pytest.mark.parametrize("limit", [0, -1, True, 1.5])
+def test_plot_category_limit_must_be_positive_integer(tmp_path, limit):
+    frame = pd.DataFrame({"category": ["a", "b"]})
+    with pytest.raises(ValueError, match="positive integer"):
+        create_plots(frame, tmp_path, max_categories=limit)
+
+
+def test_plot_generation_rejects_empty_frame(tmp_path):
+    with pytest.raises(ValueError, match="empty dataset"):
+        create_plots(pd.DataFrame(), tmp_path)
