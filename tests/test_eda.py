@@ -57,3 +57,15 @@ def test_report_and_plots_generated(tmp_path):
     assert report.is_file()
     loaded = json.loads((tmp_path / "eda_summary.json").read_text(encoding="utf-8"))
     assert loaded["dataset"]["rows"] == 4
+
+
+def test_summary_writes_strict_json_for_single_row_statistics(tmp_path):
+    frame = pd.DataFrame({"age": [52], "chol": [210]})
+    cleaned, audit = clean_dataset(frame)
+    summary = generate_summary(cleaned, audit, tmp_path)
+    raw_json = (tmp_path / "eda_summary.json").read_text(encoding="utf-8")
+    assert "NaN" not in raw_json
+    assert "Infinity" not in raw_json
+    loaded = json.loads(raw_json, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+    assert loaded["numeric_describe"]["age"]["std"] is None
+    assert summary["numeric_describe"]["chol"]["std"] is None
