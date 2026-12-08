@@ -38,6 +38,21 @@ Install dependencies:
 python -m pip install -r requirements.txt
 ```
 
+## Analysis workflow
+
+```mermaid
+flowchart TD
+    A[Heart disease CSV] --> B[Load and validate dataset]
+    B --> C[Descriptive statistics]
+    B --> D[Data quality summaries]
+    B --> E[Exploratory visualizations]
+    C --> F[HTML report]
+    D --> F
+    E --> F
+```
+
+This repository performs exploratory data analysis only. It is not a diagnostic system, clinical decision tool, or validated risk predictor.
+
 ## Dataset
 
 Place the CSV file at `data/heart.csv`, or pass a different location using
