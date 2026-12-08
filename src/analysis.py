@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 import json
+import math
+from numbers import Real
 
 import matplotlib
 matplotlib.use("Agg")
@@ -16,6 +18,22 @@ from .data import infer_column_types
 def _safe_filename(name: str) -> str:
     safe = "".join(ch.lower() if ch.isalnum() else "_" for ch in str(name)).strip("_")
     return safe or "column"
+
+
+def _json_safe(value):
+    """Convert pandas/numpy values and non-finite floats to strict JSON values."""
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if pd.isna(value):
+        return None
+    if isinstance(value, Real):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if hasattr(value, "item"):
+        return _json_safe(value.item())
+    return value
 
 
 def generate_summary(frame: pd.DataFrame, audit: dict, output_dir: str | Path):
@@ -36,20 +54,20 @@ def generate_summary(frame: pd.DataFrame, audit: dict, output_dir: str | Path):
             str(k): int(v) for k, v in frame.isna().sum().items()
         },
         "numeric_describe": (
-            frame[numeric].describe().replace({float("inf"): None, float("-inf"): None})
-            .round(4).to_dict()
+            frame[numeric].describe().round(4).to_dict()
             if numeric else {}
         ),
         "categorical_cardinality": {
             str(c): int(frame[c].nunique(dropna=True)) for c in categorical
         },
     }
+    safe_summary = _json_safe(summary)
     with (output_dir / "eda_summary.json").open("w", encoding="utf-8") as file:
-        json.dump(summary, file, ensure_ascii=False, indent=2, default=str)
+        json.dump(safe_summary, file, ensure_ascii=False, indent=2, allow_nan=False)
     if numeric:
         frame[numeric].describe().T.to_csv(output_dir / "numeric_summary.csv")
     frame.isna().sum().rename("missing_count").to_csv(output_dir / "missing_values.csv")
-    return summary
+    return safe_summary
 
 
 def create_plots(frame: pd.DataFrame, output_dir: str | Path, max_categories: int = 20):
