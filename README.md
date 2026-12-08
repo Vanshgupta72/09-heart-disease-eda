@@ -1,5 +1,7 @@
 # Heart Disease Exploratory Data Analysis
 
+[![CI](https://github.com/Vanshgupta72/09-heart-disease-eda/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanshgupta72/09-heart-disease-eda/actions/workflows/ci.yml)
+
 A reproducible, command-line EDA project for a heart-disease CSV dataset.
 It produces descriptive statistics, data-quality summaries, visualizations,
 and a standalone HTML report.
