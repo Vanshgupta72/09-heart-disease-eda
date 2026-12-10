@@ -32,6 +32,9 @@ def load_dataset(path: str | Path) -> pd.DataFrame:
         duplicates = frame.columns[frame.columns.duplicated()].tolist()
         raise ValueError(f"Duplicate column names found: {duplicates}")
     frame.columns = [str(column).strip() for column in frame.columns]
+    if frame.columns.duplicated().any():
+        duplicates = frame.columns[frame.columns.duplicated()].tolist()
+        raise ValueError(f"Duplicate column names after trimming whitespace: {duplicates}")
     if not frame.columns.tolist():
         raise ValueError("Dataset has no columns.")
     return frame
