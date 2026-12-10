@@ -20,7 +20,7 @@ def load_dataset(path: str | Path) -> pd.DataFrame:
         normalized_header = [str(column).strip() for column in header]
         if len(normalized_header) != len(set(normalized_header)):
             duplicates = sorted({name for name in normalized_header if normalized_header.count(name) > 1})
-            raise ValueError(f"Duplicate column names found: {duplicates}")
+            raise ValueError(f"Duplicate column names after trimming whitespace found: {duplicates}")
         frame = pd.read_csv(path)
     except ValueError:
         raise
