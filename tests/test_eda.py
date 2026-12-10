@@ -82,3 +82,10 @@ def test_plot_category_limit_must_be_positive_integer(tmp_path, limit):
 def test_plot_generation_rejects_empty_frame(tmp_path):
     with pytest.raises(ValueError, match="empty dataset"):
         create_plots(pd.DataFrame(), tmp_path)
+
+
+def test_duplicate_column_names_after_whitespace_normalization_rejected(tmp_path):
+    path = tmp_path / "normalized_duplicate_columns.csv"
+    path.write_text("age, age\n1,2\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="after trimming whitespace"):
+        load_dataset(path)
